@@ -71,6 +71,18 @@ where
     }
 }
 
+/// Refuse to import over an existing package: `Err` if ANY of `names` already
+/// exists in `dir`, so an init never overwrites a hand-written `.dlf`.
+pub fn refuse_existing<'a>(
+    dir: &std::path::Path,
+    names: impl IntoIterator<Item = &'a str>,
+) -> Result<(), String> {
+    match names.into_iter().map(|n| dir.join(n)).find(|f| f.exists()) {
+        Some(f) => Err(format!("Package already exists: {}", f.display())),
+        None => Ok(()),
+    }
+}
+
 /// Serialize the parts of a clap command that shell completion uses.
 pub fn to_spec(cmd: &Command) -> Value {
     let args: Vec<Value> = cmd
