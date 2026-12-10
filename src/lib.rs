@@ -20,6 +20,19 @@ use clap::builder::PossibleValuesParser;
 use clap::{Arg, ArgAction, Command, CommandFactory, ValueHint};
 use serde_json::{Value, json};
 
+/// Error type shared by the radeau-* plugins (subset of `radeau::error::CliError`).
+#[derive(Debug, thiserror::Error)]
+pub enum PluginError {
+    #[error("Package error: {0}")]
+    Package(#[from] Box<rowl::package::PackageError>),
+
+    #[error("IO error: {0}")]
+    Io(std::path::PathBuf, #[source] std::io::Error),
+
+    #[error("{0}")]
+    Other(String),
+}
+
 /// Hidden flag radeau passes (after the command-name echo) to ask for the spec.
 pub const SPEC_FLAG: &str = "--radeau-completion-spec";
 
